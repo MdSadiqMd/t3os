@@ -255,6 +255,9 @@ systemctl() {
                 shown = Path(tmp, "issue.d/t3os.issue").read_text()
                 bars[status] = re.search(r"\x1b\[\d+;(\d+)m  (\S.*?) +\x1b", shown).groups()
                 self.assertIn("  t3os: " + status.replace("\\", "\\\\") + "\n", shown)  # agetty reads \n
+            subprocess.run(["bash", "-c", script, "console", "installing x: y", *"123456789"], check=True,
+                           env={**os.environ, "minutes": "12"})
+            self.assertIn("  SETTING UP: STEP 10 OF 10, 12 MIN  ", Path(tmp, "issue.d/t3os.issue").read_text())
         self.assertEqual(re.findall(r"^t3os .*$", issue, re.M), ["t3os Alpha Release 0.0.1 (abcdef0)"])
         self.assertEqual(re.findall(r"^  t3os: .*$", issue, re.M), ["  t3os: ready: ssh a@b"])
         self.assertIn("Ubuntu 26.04 \\n (\\l)\n", issue)
