@@ -411,7 +411,9 @@ before running `desktop.sh` or sending logins.
 
 If `wait.sh` exits 2, the line before `ready:` says what is missing:
 - `Tailscale not joined`: the auth key on the stick was wrong, old, or used, or
-  the tailnet does not allow the tags of the stick. Join with the link in section 11.
+  the tailnet does not allow the tags of the stick. A later try can still join it, so
+  check `ssh <name> tailscale status` first. Join with the link in section 11 only if
+  the PC is not on the tailnet.
 - `dev tools incomplete`: check `/var/lib/t3os/tools.log` and fix the failed
   tools before handoff.
 - `incomplete, ... failed`: a website failed for over 10 minutes. Run the failed
