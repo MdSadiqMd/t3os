@@ -356,6 +356,9 @@ class FeedbackTests(CommandTests):
             for text in (r"Attic\net", r"Attic\\net", r"Attic\x5cnet"):
                 with self.subTest(in_file=in_file, text=text):
                     self.assertEqual(clean(f"ssid={text}"), "ssid=[redacted]")
+        # A password is not doubled, so half of its backslashes is not private. It would hide a part of the name first.
+        with mock.patch.object(t3os.subprocess, "run", return_value=mock.Mock(stdout=r'"bar baz": {password: "long\\\\bar"}')):
+            self.assertEqual(t3os.masker()(r"long\\bar long\bar baz"), r"[redacted] long\[redacted]")
 
     def test_drop_deletes_and_long_text_is_refused(self):
         _, _, [name] = self.draft()
