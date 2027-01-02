@@ -337,9 +337,11 @@ class DesktopMcpTests(unittest.TestCase):
         server = load_server()
         server.SHARED_DISPLAY = ":101"
         typed = ("xdotool", "type", "--delay", "12", "--", "Pass-Word42")
+        unlock = (sys.executable, "-IS", str(SERVER.with_name("caps_lock_off.py")))
+        self.assertTrue(Path(unlock[2]).is_file())
         for state, tool, args, sent in [
-            (caps_on, server.type_text, "Pass-Word42", [("xdotool", "key", "Caps_Lock"), typed]),
-            (caps_on, server.key, "a Return", [("xdotool", "key", "Caps_Lock"), ("xdotool", "key", "--", "a", "Return")]),
+            (caps_on, server.type_text, "Pass-Word42", [unlock, typed]),
+            (caps_on, server.key, "a Return", [unlock, ("xdotool", "key", "--", "a", "Return")]),
             (num_on, server.type_text, "Pass-Word42", [typed]),
             (num_on, server.key, "Caps_Lock a", [("xdotool", "key", "--", "Caps_Lock", "a")]),
         ]:
@@ -362,7 +364,7 @@ class DesktopMcpTests(unittest.TestCase):
 
         with mock.patch.object(server, "run", run), mock.patch.object(server, "KEYS_WAIT", 0):
             self.assertEqual(server.type_text("caf\u00e9"), "ok")
-        self.assertEqual(calls[:3], [("xset", "q"), ("xdotool", "key", "Caps_Lock"), ("xmodmap", "-pke")])
+        self.assertEqual(calls[:3], [("xset", "q"), unlock, ("xmodmap", "-pke")])
         self.assertEqual(calls[-2][-1], "caf\u00e9")
 
     def test_a_line_break_types_a_return_key(self):

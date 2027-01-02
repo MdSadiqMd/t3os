@@ -415,7 +415,7 @@ def caps_lock_off() -> None:
     # Not xdotool's --clearmodifiers: it also presses again a key that the person holds in a
     # viewer, and that key then stays down.
     if re.search(r"Caps Lock: +on\b", run("xset", "q").decode()):
-        run("xdotool", "key", "Caps_Lock")
+        run(sys.executable, "-IS", os.path.join(os.path.dirname(__file__), "caps_lock_off.py"))
 
 
 def type_keys(text: str) -> None:
